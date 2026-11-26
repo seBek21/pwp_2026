@@ -388,6 +388,30 @@ Student powinien potrafić:
 
 ---
 
+## **07 — Programowanie obiektowe — klasy w Pythonie**
+
+### Zagadnienia
+
+- definiowanie klas i tworzenie obiektów, inicjalizacja przez `__init__` oraz użycie `self`,
+- atrybuty klasy i instancji oraz metody instancji, metody klasowe (`@classmethod`) i metody statyczne (`@staticmethod`),
+- właściwości (`@property`), settery i walidacja danych,
+- metody specjalne `__len__`, `__str__`, `__repr__` i `__eq__` oraz definiowanie działania operatorów `+` i `-` przez `__add__` i `__sub__`,
+- dziedziczenie, wywołania `super()`, przesłanianie metod i polimorfizm,
+- kompozycja i przechowywanie obiektów różnych klas w jednej kolekcji.
+
+### Przykładowe umiejętności
+
+Student powinien potrafić:
+
+- utworzyć obiekt z argumentów konstruktora lub z napisu i sprawdzić poprawność danych przy zapisie,
+- zdefiniować działanie `len()`, `str()`, `repr()` i `==` dla własnej klasy,
+- łączyć i skracać sekwencje za pomocą operatorów `+` i `-`, zachowując dane obiektów wejściowych,
+- rozszerzyć analizator DNA o obsługę sekwencji białkowych przez dziedziczenie i przesłanianie właściwości,
+- obliczyć skład sekwencji, procent GC w DNA i udział reszt F, W i Y w białku,
+- przygotować wspólny raport zawierający identyfikatory i długości sekwencji DNA i białek.
+
+---
+
 
 # Organizacja katalogów
 
