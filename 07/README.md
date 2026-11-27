@@ -4,7 +4,7 @@
 
 Klasa definiuje dane i zachowania wspólne dla pewnego rodzaju obiektów. `__init__` ustawia stan nowej instancji. `self` odnosi się do konkretnego obiektu. Gdy wywołasz `probka.dodaj_powtorzenie()`, Python sam przekaże `probka` jako pierwszy argument metody.
 
-### Przykład A. Metoda zmienia stan próbki
+### `dodaj_powtorzenie()` dopisuje wynik do listy próbki
 
 ```python
 class Probka:
@@ -28,7 +28,7 @@ print(a.objetosc, b.objetosc, Probka.jednostka)  # 50 20 µl
 
 `objetosc` i `powtorzenia` to atrybuty instancji. `jednostka` to atrybut klasy, dostępny również przez obiekty. Utworzenie listy w `__init__` daje każdej próbce osobną listę.
 
-### Przykład B. Metoda oblicza wynik na podstawie stanu obiektu
+### `gestosc()` oblicza liczbę komórek na mililitr
 
 ```python
 class Hodowla:
@@ -44,11 +44,13 @@ hodowla = Hodowla(600, 3)
 print(hodowla.gestosc())  # 200.0
 ```
 
+Metoda dzieli dwa atrybuty obiektu i zwraca obliczoną gęstość. Stan obiektu pozostaje taki sam.
+
 ## 2. `@property`, setter i enkapsulacja
 
 Właściwość pozwala odczytywać wynik metody tak jak atrybut, np. `probka.objetosc`. Setter może sprawdzić nową wartość przed zapisem. To przykład enkapsulacji. Klasa udostępnia operację przez publiczną nazwę i sama pilnuje poprawności swojego stanu. Nazwa zaczynająca się od jednego podkreślnika wskazuje atrybut wewnętrzny zgodnie z konwencją Pythona.
 
-### Przykład A. Objętość z kontrolą przy zapisie
+### `@property` odczytuje objętość, a setter sprawdza ją przy zapisie
 
 ```python
 class Probka:
@@ -72,9 +74,9 @@ print(probka.objetosc)  # 25
 # probka.objetosc = -2  # ValueError, obiekt zachowuje wartość 25
 ```
 
-Konstruktor i późniejsze przypisanie korzystają z tego samego settera. Setter zapisuje do `self._objetosc`, dzięki czemu nie wywołuje ponownie samego siebie.
+Odczyt `probka.objetosc` uruchamia metodę z `@property`, która zwraca `self._objetosc`. Przypisanie `probka.objetosc = 25` uruchamia metodę z `@objetosc.setter`. Konstruktor i późniejsze przypisanie korzystają z tego samego settera. Setter zapisuje do `self._objetosc`, dzięki czemu nie wywołuje ponownie samego siebie.
 
-### Przykład B. Wynik wyliczany przy odczycie i drugi setter
+### `temperatura_k` przelicza temperaturę przy odczycie
 
 ```python
 class Inkubator:
@@ -102,7 +104,7 @@ inkubator.temperatura_c = 20
 print(f"{inkubator.temperatura_k:.2f}")  # 293.15
 ```
 
-`temperatura_k` jest właściwością tylko do odczytu. Korzysta z aktualnej wartości `temperatura_c` przy każdym odczycie.
+`temperatura_k` jest właściwością tylko do odczytu. Korzysta z aktualnej wartości `temperatura_c` przy każdym odczycie. Setter `temperatura_c` sprawdza granicę zera bezwzględnego podczas tworzenia obiektu i przy późniejszych przypisaniach.
 
 ## 3. `@classmethod` i `@staticmethod`
 
@@ -112,7 +114,7 @@ print(f"{inkubator.temperatura_k:.2f}")  # 293.15
 | `@classmethod` | `cls`, czyli klasa | Operacja dotyczy klasy, np. tworzy obiekt z innego formatu danych |
 | `@staticmethod` | Brak | Operacja jest związana z klasą i korzysta wyłącznie z jawnych argumentów |
 
-### Przykłady A i B. Dwa sposoby utworzenia pomiaru za pomocą metod klasowych
+### `z_wiersza()` i `zerowy()` tworzą pomiar na dwa sposoby
 
 ```python
 class Odczyt:
@@ -136,9 +138,9 @@ print(a.probka, a.absorbancja)  # A1 0.42
 print(b.probka, b.absorbancja)  # Kontrola 0.0
 ```
 
-Obie metody przekazują gotowe argumenty do `cls(...)`, czyli do klasy, na której je wywołano. Konstruktor wciąż obsługuje ustawienie stanu początkowego.
+`z_wiersza()` dzieli tekst przy średniku, usuwa spacje z brzegów kodu próbki i zamienia absorbancję na liczbę. `zerowy()` przyjmuje kod próbki i ustawia absorbancję na `0.0`. Obie metody przekazują gotowe argumenty do `cls(...)`, czyli do klasy, na której je wywołano. Konstruktor wciąż obsługuje ustawienie stanu początkowego.
 
-### Przykłady A i B. Konwersja jednostek i sprawdzanie wartości
+### `ml_na_ul()` przelicza jednostki, a `czy_dodatnia()` sprawdza wartość
 
 ```python
 class Objetosc:
@@ -155,7 +157,7 @@ print(Objetosc.ml_na_ul(0.25))  # 250.0
 print(Objetosc.czy_dodatnia(0), Objetosc.czy_dodatnia(5))  # False True
 ```
 
-Obu metod można użyć bez tworzenia instancji. W zadaniu metoda statyczna będzie porządkowała i sprawdzała tekst sekwencji.
+`ml_na_ul()` mnoży liczbę mililitrów przez 1000. `czy_dodatnia()` zwraca `True`, gdy wartość jest większa od zera. Obu metod można użyć bez tworzenia instancji. W zadaniu metoda statyczna będzie porządkowała i sprawdzała tekst sekwencji.
 
 ## 4. Metody specjalne
 
@@ -170,7 +172,7 @@ Metody specjalne pozwalają używać zwykłych funkcji i operatorów z własnymi
 | `a + b` | `__add__` | Wynik dodawania zgodny z definicją klasy |
 | `a - b` | `__sub__` | Wynik odejmowania zgodny z definicją klasy |
 
-### Przykłady A i B. `__str__` i `__repr__` dla dwóch klas
+### `__str__` i `__repr__` opisują próbkę
 
 ```python
 class Probka:
@@ -184,6 +186,16 @@ class Probka:
         return f"Probka({self.kod!r})"
 
 
+a = Probka("A1")
+print(a)        # Próbka A1
+print(repr(a))  # Probka('A1')
+```
+
+`print(a)` korzysta z `__str__`, a `repr(a)` wywołuje `__repr__`. `!r` w f-stringu używa reprezentacji wartości, dlatego kod próbki pojawia się w cudzysłowie.
+
+### `__str__` i `__repr__` opisują inkubator
+
+```python
 class Inkubator:
     def __init__(self, temperatura):
         self.temperatura = temperatura
@@ -195,17 +207,14 @@ class Inkubator:
         return f"Inkubator({self.temperatura!r})"
 
 
-a = Probka("A1")
 b = Inkubator(37)
-print(a)        # Próbka A1
-print(repr(a))  # Probka('A1')
 print(b)        # Inkubator ustawiony na 37 °C
 print(repr(b))  # Inkubator(37)
 ```
 
-`!r` w f-stringu używa reprezentacji wartości, dlatego kod próbki pojawia się w cudzysłowie.
+`__str__` pokazuje temperaturę wraz z jednostką, a `__repr__` pokazuje nazwę klasy i wartość przekazaną do konstruktora.
 
-### Przykłady A i B. `__len__` dla tekstu i kolekcji
+### `__len__` zwraca liczbę reszt w peptydzie
 
 ```python
 class Peptyd:
@@ -216,6 +225,14 @@ class Peptyd:
         return len(self.reszty)
 
 
+print(len(Peptyd("MAG")))  # 3
+```
+
+`len(peptyd)` wywołuje `__len__`, która liczy znaki w tekście. Każdy znak oznacza jedną resztę aminokwasową.
+
+### `__len__` zwraca liczbę próbek w zestawie
+
+```python
 class ZestawProbek:
     def __init__(self, probki):
         self.probki = list(probki)
@@ -224,13 +241,12 @@ class ZestawProbek:
         return len(self.probki)
 
 
-print(len(Peptyd("MAG")))  # 3
 print(len(ZestawProbek(["A1", "B2"])))  # 2
 ```
 
-W pierwszym przykładzie długość oznacza liczbę reszt aminokwasowych. W drugim oznacza liczbę elementów kolekcji.
+`len(zestaw)` wywołuje `__len__`, która zwraca liczbę elementów listy `self.probki`.
 
-### Przykłady A i B. `__eq__` dla różnych definicji równości
+### `__eq__` porównuje próbki po kodzie
 
 ```python
 class Probka:
@@ -243,6 +259,17 @@ class Probka:
         return self.kod == other.kod
 
 
+a = Probka("A1")
+b = Probka("A1")
+print(a == b, a is b)  # True False
+print(a == "A1")  # False
+```
+
+`==` sprawdza równość zgodnie z regułą klasy. `is` sprawdza tożsamość obiektu. `NotImplemented` informuje Pythona, że ta metoda nie obsługuje danego typu argumentu. Python może wtedy spróbować porównania po stronie drugiego obiektu.
+
+### `__eq__` porównuje początki i końce przedziałów
+
+```python
 class Przedzial:
     def __init__(self, start, koniec):
         self.start = start
@@ -254,21 +281,17 @@ class Przedzial:
         return (self.start, self.koniec) == (other.start, other.koniec)
 
 
-a = Probka("A1")
-b = Probka("A1")
-print(a == b, a is b)  # True False
-print(a == "A1")  # False
 print(Przedzial(2, 5) == Przedzial(2, 5))  # True
 print(Przedzial(2, 5) == Przedzial(2, 6))  # False
 ```
 
-`==` sprawdza równość zgodnie z regułą klasy. `is` sprawdza tożsamość obiektu. `NotImplemented` informuje Pythona, że ta metoda nie obsługuje danego typu argumentu. Python może wtedy spróbować porównania po stronie drugiego obiektu.
+Metoda porównuje pary `(start, koniec)`. Przedziały są równe, gdy oba końce są takie same.
 
-### Przykłady A i B. Operatory `+` i `-`
+### `__add__` i `__sub__` definiują operatory `+` i `-`
 
 Zapis `a + b` uruchamia metodę `a.__add__(b)`, a zapis `a - b` metodę `a.__sub__(b)`. Klasa ustala znaczenie obu operacji. Poniżej działania zwracają nowe obiekty. Argument innego typu daje `NotImplemented`. Jeśli Python nie znajdzie obsługiwanej implementacji, wyrażenie zakończy się błędem `TypeError`.
 
-**Przykład A. Dodawanie i odejmowanie liczebności komórek**
+#### Dodawanie i odejmowanie liczebności komórek
 
 ```python
 class Liczebnosc:
@@ -295,7 +318,9 @@ print(a.komorki, b.komorki)  # 120 30
 # b - a  # ValueError
 ```
 
-**Przykład B. Łączenie i odejmowanie zbiorów identyfikatorów próbek**
+Obie metody tworzą nowy obiekt `Liczebnosc`. Przy `b - a` konstruktor zgłasza `ValueError`, ponieważ wynik jest ujemny.
+
+#### Łączenie zestawów próbek i obliczanie ich różnicy
 
 ```python
 class ZestawProbek:
@@ -319,13 +344,13 @@ print(sorted((a + b).identyfikatory))  # ['A1', 'A2', 'B1']
 print(sorted((a - b).identyfikatory))  # ['A1']
 ```
 
-W pierwszym przykładzie odejmowanie dotyczy liczebności. W drugim `a - b` zostawia identyfikatory obecne w zestawie `a` i usuwa z wyniku te, które są także w zestawie `b`. W zadaniu zdefiniujesz `-` jako skrócenie sekwencji o podaną liczbę znaków od końca.
+W klasie `ZestawProbek` operator `+` łączy identyfikatory z obu zestawów, a `a - b` zostawia identyfikatory obecne w zestawie `a` i usuwa z wyniku te, które są także w zestawie `b`. W zadaniu zdefiniujesz `-` jako skrócenie sekwencji o podaną liczbę znaków od końca.
 
 ## 5. Dziedziczenie, `super()` i polimorfizm
 
 Dziedziczenie przydaje się, gdy obiekt klasy pochodnej jest szczególnym przypadkiem obiektu klasy bazowej. Klasa pochodna może odziedziczyć zachowanie, rozszerzyć je za pomocą `super()` albo przesłonić wybraną metodę własną implementacją.
 
-### Przykład A. Rozszerzenie konstruktora i metody
+### `super()` wywołuje konstruktor i metodę klasy bazowej
 
 ```python
 class Probka:
@@ -350,7 +375,7 @@ print(ProbkaTkanki("T1", "mięśniowa").opis())  # Próbka T1, tkanka mięśniow
 
 `super().__init__(kod)` ustawia wspólny atrybut. `super().opis()` pobiera opis bazowy, który klasa pochodna uzupełnia o informację o tkance.
 
-### Przykład B. Dwie implementacje metody użyte w jednej pętli
+### `opis()` działa zależnie od klasy obiektu
 
 ```python
 class ObrazPreparatu:
@@ -373,7 +398,7 @@ for obraz in obrazy:
 
 To przykład **polimorfizmu**. Pętla wywołuje tę samą metodę na każdym obiekcie, a Python wybiera implementację zgodnie z jego klasą.
 
-### Przykład C. Odziedziczona metoda klasowa i atrybut klasy
+### `z_tekstu()` tworzy obiekt klasy, na której ją wywołano
 
 ```python
 class Odczyt:
@@ -407,6 +432,8 @@ W obu wywołaniach działa ten sam kod `z_tekstu()`. Dla drugiego wywołania `cl
 
 Kompozycja pozwala przechowywać obiekty wewnątrz innego obiektu i korzystać z ich metod. Seria stężeń **zawiera** pomiary. W zadaniu w ten sam sposób kolekcja będzie przechowywać analizatory.
 
+### `dodaj()` przechowuje pomiar, a `srednia()` oblicza średnią
+
 ```python
 class PomiarStezenia:
     def __init__(self, mg_na_l):
@@ -429,6 +456,8 @@ seria.dodaj(PomiarStezenia(2.0))
 seria.dodaj(PomiarStezenia(6.0))
 print(seria.srednia())  # 4.0
 ```
+
+`dodaj()` dopisuje obiekt `PomiarStezenia` do listy. `srednia()` pobiera `mg_na_l` z każdego pomiaru, sumuje te wartości i dzieli wynik przez liczbę pomiarów.
 
 ---
 
