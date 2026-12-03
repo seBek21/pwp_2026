@@ -1,0 +1,1 @@
+# Zaimplemetnuj program, rozwiazujący problem wędrującego sprzedawcy. Szczegóły zadania w README.md
